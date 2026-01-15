@@ -7,7 +7,6 @@ Algorithm overview:
   locate an adapter anchor (S2). If found, split the read into prefix/match/suffix.
 - Recursively process the suffix to handle multiple anchors per read.
 - In the prefix upstream of the anchor, find the last occurrence of the viral motif
-  (SIV by default; an HIV alternative is provided but commented out).
 - From that viral motif forward, find a poly-A run and emit the sequence between the
   viral motif and the poly-A stretch as a FASTA record. Records are numbered.
 
@@ -75,9 +74,12 @@ def process(text, viral_matcher):
         if a is None:
             return
         a_pos = a.matchlist[0][0] + vir_pos
+        # The indexing barcode is located just after the S2 anchor, so it is the
+        # in the first 6 nucleotides of the suffix.
+        index = suffix[:6]
         if a_pos > vir_pos:
             # Emit the segment between the viral motif and the poly-A stretch.
-            print(f">{LINENO}\n{prefix[vir_pos:a_pos]}")
+            print(f">{index}/{LINENO}\n{prefix[vir_pos:a_pos]}")
             LINENO += 1
 
 
